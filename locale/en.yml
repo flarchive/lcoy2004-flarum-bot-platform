@@ -1,0 +1,42 @@
+core:
+  admin:
+    nav:
+      categories:
+        bot: Bots
+
+lcoy-bot-platform:
+  admin:
+    settings:
+      section_panel_entry: Orchestration panel
+      section_panel_entry_help: Drag-and-drop task orchestration for admins, embedded as a tab of this page (no separate page).
+      section_schedule: Scheduler heartbeat
+      section_schedule_help: The heartbeat is driven by the system cron via `php flarum schedule:run`; it only decides what is due and enqueues it. Tasks run in the queue worker.
+      section_throughput: Concurrency & throughput
+      section_throughput_help: 'Bot tasks are executed in the background by the queue worker (`queue:work`). Schedule, event and manual triggers all enter the same queue; the worker picks up pending tasks and runs several of them at once in separate PHP child processes. In most cases a single queue worker is all you need to use the full concurrency set below.'
+      concurrency_label: Tasks running at the same time
+      concurrency_help: 'Maximum number of bot tasks that may run simultaneously (1..16, default 4). Raising it increases throughput but uses more CPU and memory — keep it at or below the number of CPU cores. Each task is aborted and marked failed if it runs longer than 300 seconds.'
+      section_reliability: Run records & self-healing
+      section_reliability_help: How long run records are kept, and when a stuck record is swept as failed after a worker crash.
+      section_events: Event triggers
+      section_events_help: How forum events (new posts, new discussions, …) wake up bot tasks.
+      tick_enabled_label: Enable scheduler heartbeat (tick)
+      tick_enabled_help: The heartbeat is the time-driven source for scheduled bot tasks. When off, nothing is planned or enqueued for cron triggers; event triggers are unaffected.
+      tick_frequency_label: Heartbeat frequency
+      tick_frequency_help: 'System cron fires `php flarum schedule:run` every minute; this setting picks which of those runs execute the heartbeat. Task cron granularity must not be coarser than this (see docs).'
+      frequency_minute: Every minute
+      frequency_5min: Every 5 minutes
+      frequency_10min: Every 10 minutes
+      frequency_15min: Every 15 minutes
+      frequency_30min: Every 30 minutes
+      frequency_hour: Every hour
+      retention_days_label: Run record retention (days)
+      retention_days_help: Finished runs (success/failed/skipped) older than this are removed by the daily 03:30 prune command.
+      stale_minutes_label: Stale sweep threshold (minutes)
+      stale_minutes_help: 'Runs stuck in pending/running longer than this are marked failed by the next heartbeat. This is the recovery path for worker crashes: queue-side retries only cover failures where the process was still alive.'
+      ignore_bot_actors_label: Ignore events initiated by bots
+      ignore_bot_actors_help: Prevents bot-to-bot trigger cascades (A's reply wakes B, which wakes A again). Disable only if you explicitly want bots to react to other bots' actions.
+      panel_open_button: Open bot orchestration panel
+      panel_tab_label: Bot orchestration
+      panel_open_help: Assign tasks by dragging, tune weights, and run tasks on demand; also reachable as the "Bot orchestration" tab of this page.
+  console:
+    description: Bot Platform — generic bot task framework
