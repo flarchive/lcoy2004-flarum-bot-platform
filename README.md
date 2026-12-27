@@ -2,13 +2,14 @@
 
 > **Read-only archive of released versions of lcoy/bot-platform.** Not for installation: use [Packagist](https://packagist.org/packages/lcoy/bot-platform) or the [upstream repository](https://github.com/Lcoy2004/Flarum-bot-platform).
 
-**0** versions archived · Latest: [`v1.1.0`](https://github.com/flarchive/lcoy2004-flarum-bot-platform/tree/archive/v1.1.0) · License: `MIT` · Flarum: `^2.0.0`
+**2** versions archived · Latest: [`v1.1.0`](https://github.com/flarchive/lcoy2004-flarum-bot-platform/tree/archive/v1.1.0) · License: `MIT` · Flarum: `^2.0.0`
 
 ## Archived Versions
 
 | Version | Released | Flarum | Source |
 |---|---|---|---|
-| — | — | — | — |
+| `v1.0.0` | 2026-12-26 | `^2.0.0` | [Browse](https://github.com/flarchive/lcoy2004-flarum-bot-platform/tree/archive/v1.0.0) |
+| `v1.1.0` | 2026-12-27 | `^2.0.0` | [Browse](https://github.com/flarchive/lcoy2004-flarum-bot-platform/tree/archive/v1.1.0) |
 
 Catalog entry: [packages/lcoy2004-flarum-bot-platform.json](https://github.com/flarchive/archive-index/blob/main/packages/lcoy2004-flarum-bot-platform.json)
 
