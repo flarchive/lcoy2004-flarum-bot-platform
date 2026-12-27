@@ -1,0 +1,57 @@
+{
+    "name": "lcoy/bot-platform",
+    "description": "通用机器人平台框架：以原生 Flarum 账号运行可插拔的自动化任务（cron 与事件驱动，队列执行）。",
+    "keywords": [
+        "flarum",
+        "bot",
+        "automation",
+        "scheduler",
+        "framework"
+    ],
+    "homepage": "https://gitee.com/lcoy/flarum-bot-platform",
+    "type": "flarum-extension",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Lcoy",
+            "email": "1498127009@qq.com"
+        }
+    ],
+    "support": {
+        "issues": "https://gitee.com/lcoy/flarum-bot-platform/issues",
+        "source": "https://gitee.com/lcoy/flarum-bot-platform"
+    },
+    "require": {
+        "php": "^8.3",
+        "flarum/core": "^2.0.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lcoy\\BotPlatform\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Lcoy\\BotPlatform\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Bot Platform",
+            "category": "bot",
+            "icon": {
+                "image": "icon.png",
+                "backgroundColor": "#2f4f4f",
+                "backgroundSize": "cover"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

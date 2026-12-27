@@ -1,0 +1,836 @@
+    /*
+     * 面板以片段形式内嵌在 admin SPA 的扩展页面里（不单开页面）。
+     * 所有样式都以 .BpRoot / .Bp* 为作用域，绝不污染 Flarum 后台自身
+     * 的 :root、body、* 或 .Button 等全局样式。
+     */
+    .BpRoot {
+        --bp-bg: var(--body-bg, #ffffff);
+        --bp-panel: var(--control-bg, #f4f6f8);
+        --bp-text: var(--text-color, #333333);
+        --bp-muted: var(--muted-color, #7a8594);
+        --bp-primary: var(--primary-color, #4a90d9);
+        --bp-border: color-mix(in srgb, var(--text-color, #333333) 14%, transparent);
+        --bp-border-strong: color-mix(in srgb, var(--text-color, #333333) 24%, transparent);
+        --bp-radius: var(--border-radius, 6px);
+        --bp-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+        --bp-danger: #d9534f;
+        --bp-ok: #3c9d5d;
+
+        color: var(--bp-text);
+        font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .BpRoot, .BpRoot * { box-sizing: border-box; }
+
+    .BpWrap { max-width: 1280px; margin: 0 auto; padding-bottom: 32px; }
+
+    /* -- 页头 ---------------------------------------------------------- */
+    .BpHeader { margin-bottom: 18px; }
+    .BpHeader h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
+    .BpSub { margin: 0; color: var(--bp-muted); max-width: 760px; line-height: 1.6; }
+
+    /* -- 运行概览：四张指标卡 + 元信息条 --------------------------------- */
+    .BpOverview { margin-bottom: 20px; }
+
+    .BpStatGrid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 1000px) {
+        .BpStatGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+        .BpStatGrid { grid-template-columns: 1fr; }
+    }
+
+    .BpStat {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 14px 16px;
+        background: var(--bp-bg);
+        border: 1px solid var(--bp-border);
+        border-radius: 8px;
+        box-shadow: var(--bp-shadow);
+        min-width: 0;
+    }
+
+    .BpStatLabel { font-size: 12px; font-weight: 600; color: var(--bp-muted); }
+    .BpStatValue { display: flex; align-items: center; gap: 7px; font-size: 20px; font-weight: 700; line-height: 1.25; }
+    .BpStatSub { font-size: 12px; color: var(--bp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .BpDot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .BpDot--on { background: var(--bp-ok); }
+    .BpDot--off { background: var(--bp-danger); }
+
+    .BpMetaBar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        padding: 9px 16px;
+        background: var(--bp-panel);
+        border: 1px solid var(--bp-border);
+        border-radius: var(--bp-radius);
+        font-size: 12.5px;
+    }
+
+    .BpMetaItem { color: var(--bp-muted); }
+    .BpMetaItem b { margin-left: 6px; color: var(--bp-text); font-weight: 600; }
+
+    /* -- 主体工作区：左侧任务池，右侧机器人 ----------------------------- */
+    .BpWorkspace {
+        display: grid;
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    @media (max-width: 900px) {
+        .BpWorkspace { grid-template-columns: 1fr; }
+    }
+
+    .BpCard {
+        background: var(--bp-panel);
+        border: 1px solid var(--bp-border);
+        border-radius: 8px;
+        padding: 16px 18px 18px;
+        min-width: 0;
+    }
+
+    @media (min-width: 901px) {
+        .BpPoolPanel {
+            position: sticky;
+            top: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+        }
+    }
+
+    .BpSectionHead {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px 18px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .BpSectionHeadText { min-width: 0; flex: 1 1 240px; }
+    .BpSectionHead h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+    .BpHint { margin: 0; color: var(--bp-muted); font-size: 12.5px; line-height: 1.55; }
+
+    .BpCount {
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--bp-muted);
+        padding: 1px 7px;
+        border: 1px solid var(--bp-border);
+        border-radius: 999px;
+        background: var(--bp-bg);
+        white-space: nowrap;
+    }
+
+        /* -- 任务池 -------------------------------------------------------- */
+        .BpPoolList { display: flex; flex-direction: column; gap: 10px; min-height: 64px; }
+        .BpPoolList.BpDropActive { outline: 2px dashed var(--bp-primary); outline-offset: 4px; border-radius: var(--bp-radius); }
+
+        .BpTask {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 11px 12px;
+            background: var(--bp-bg);
+            border: 1px solid var(--bp-border);
+            border-left: 3px solid var(--bp-primary);
+            border-radius: 6px;
+            box-shadow: var(--bp-shadow);
+            cursor: grab;
+            user-select: none;
+            transition: border-color .12s, box-shadow .12s;
+        }
+
+        .BpTask:hover { box-shadow: 0 2px 6px rgba(0, 0, 0, .06); }
+        .BpTask:active { cursor: grabbing; }
+        .BpTask.BpDragging { opacity: .45; }
+        .BpTaskBody { min-width: 0; flex: 1; }
+        .BpTaskName { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpTaskMeta { display: block; margin-top: 1px; color: var(--bp-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpTaskBadge {
+            flex: none;
+            margin-top: 1px;
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--bp-panel);
+            border: 1px solid var(--bp-border);
+            color: var(--bp-muted);
+            white-space: nowrap;
+        }
+
+        /* -- 任务来源 / 操作 / 配置表单 -------------------------------------- */
+        .BpTaskSource {
+            display: block;
+            margin-top: 2px;
+            font-size: 11.5px;
+            color: var(--bp-muted);
+            opacity: .85;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .BpTaskWrap { display: flex; flex-direction: column; min-width: 0; }
+
+        .BpTaskActions { display: flex; align-items: center; gap: 4px; flex: none; }
+
+        .BpTaskAction {
+            border: 1px solid var(--bp-border);
+            background: var(--bp-bg);
+            color: var(--bp-muted);
+            font: inherit;
+            font-size: 12px;
+            padding: 3px 9px;
+            border-radius: var(--bp-radius);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color .12s, border-color .12s, background .12s;
+        }
+
+        .BpTaskAction:hover { color: var(--bp-primary); border-color: var(--bp-primary); }
+
+        /* 任务类型已不在注册表中：扩展被禁用或移除，需要用视觉警告提醒。 */
+        .BpTask--missing { border-left-color: var(--bp-danger); }
+
+        /* -- 任务配置面板 ---------------------------------------------------- */
+        .BpConfig {
+            margin: 0 12px 12px;
+            background: var(--bp-bg);
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            overflow: hidden;
+        }
+
+        .BpConfigHead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 14px;
+            flex-wrap: wrap;
+            padding: 10px 14px;
+            background: color-mix(in srgb, var(--bp-primary) 7%, var(--bp-bg));
+            border-bottom: 1px solid var(--bp-border);
+        }
+
+        .BpConfigTitle { font-size: 13px; font-weight: 700; }
+        .BpConfigTitle span { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--bp-muted); }
+        .BpConfigState { font-size: 12px; color: var(--bp-muted); }
+
+        .BpConfigBody {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 14px;
+        }
+
+        .BpField { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .BpFieldHead { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .BpFieldLabel { font-size: 13px; font-weight: 600; color: var(--bp-text); }
+        .BpFieldReq { color: var(--bp-danger); font-weight: 400; }
+        .BpFieldHelp { font-size: 12px; color: var(--bp-muted); line-height: 1.55; }
+
+        .BpFieldInput {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            background: var(--bp-bg);
+            color: inherit;
+            font: inherit;
+            font-size: 13px;
+            transition: border-color .12s, box-shadow .12s;
+        }
+
+        .BpFieldInput:focus {
+            outline: none;
+            border-color: var(--bp-primary);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--bp-primary) 16%, transparent);
+        }
+
+        textarea.BpFieldInput { min-height: 78px; resize: vertical; line-height: 1.55; }
+        select.BpFieldInput { cursor: pointer; }
+
+        /* 布尔字段：整行可点击，标题与说明对齐复选框右侧。 */
+        .BpCheckRow {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bp-bg);
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            cursor: pointer;
+        }
+
+        .BpCheckRow:hover { border-color: var(--bp-primary); }
+        .BpCheckRow input { width: 16px; height: 16px; margin: 2px 0 0; flex: none; accent-color: var(--bp-primary); cursor: pointer; }
+        .BpCheckText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+        /* -- 标签选择器（读取论坛标签，点选 / 拖入 / 排序） ------------------ */
+        .BpTagPicker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
+        @media (max-width: 720px) {
+            .BpTagPicker { grid-template-columns: 1fr; }
+        }
+
+        .BpTagPane {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: var(--bp-bg);
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            overflow: hidden;
+        }
+
+        .BpTagPaneHead {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: var(--bp-panel);
+            border-bottom: 1px solid var(--bp-border);
+        }
+
+        .BpTagPaneTitle { font-size: 12px; font-weight: 600; color: var(--bp-muted); white-space: nowrap; }
+        .BpTagCount {
+            padding: 0 6px;
+            font-size: 11px;
+            line-height: 18px;
+            border: 1px solid var(--bp-border);
+            border-radius: 999px;
+            background: var(--bp-bg);
+            color: var(--bp-muted);
+        }
+        .BpTagCount--warn { color: var(--bp-danger); border-color: color-mix(in srgb, var(--bp-danger) 45%, transparent); }
+
+        .BpTagSearch {
+            margin-left: auto;
+            width: 116px;
+            padding: 4px 7px;
+            font: inherit;
+            font-size: 12px;
+            color: inherit;
+            background: var(--bp-bg);
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+        }
+
+        .BpTagSearch:focus { outline: none; border-color: var(--bp-primary); }
+
+        .BpTagList {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 8px;
+            max-height: 214px;
+            overflow-y: auto;
+        }
+
+        .BpTagEmpty { padding: 16px 8px; text-align: center; font-size: 12px; color: var(--bp-muted); line-height: 1.6; }
+
+        .BpTagOption {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 6px 8px;
+            font: inherit;
+            font-size: 13px;
+            color: inherit;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--bp-radius);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .BpTagOption:hover { background: var(--bp-panel); border-color: var(--bp-border); }
+        .BpTagOption:focus-visible { outline: 2px solid var(--bp-primary); outline-offset: -2px; }
+        .BpTagOption.is-selected { background: color-mix(in srgb, var(--bp-primary) 10%, transparent); border-color: color-mix(in srgb, var(--bp-primary) 40%, transparent); }
+        .BpTagOption.is-dragging { opacity: .45; }
+        .BpTagOptionName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpTagOption.is-selected .BpTagOptionName::after { content: ' ✓'; color: var(--bp-primary); font-weight: 700; }
+
+        .BpTagDot {
+            flex: none;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--bp-muted);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .08) inset;
+        }
+
+        .BpTagOptionBody { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .BpTagOptionMeta { font-size: 11.5px; color: var(--bp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpTagFlag {
+            flex: none;
+            padding: 1px 5px;
+            font-size: 10.5px;
+            line-height: 1.5;
+            border: 1px solid var(--bp-border);
+            border-radius: 999px;
+            background: var(--bp-panel);
+            color: var(--bp-muted);
+            white-space: nowrap;
+        }
+
+        .BpTagDrop {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-height: 76px;
+            max-height: 214px;
+            padding: 8px;
+            overflow-y: auto;
+            transition: background .12s, box-shadow .12s;
+        }
+
+        .BpTagDrop--active {
+            background: color-mix(in srgb, var(--bp-primary) 7%, transparent);
+            box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bp-primary) 45%, transparent);
+        }
+
+        .BpTagDropEmpty {
+            margin: auto 0;
+            padding: 8px;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--bp-muted);
+            border: 1px dashed var(--bp-border);
+            border-radius: var(--bp-radius);
+        }
+
+        .BpTagDrop .BpInsert { margin: 0; }
+
+        .BpTagChip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            background: var(--bp-panel);
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            cursor: grab;
+            user-select: none;
+        }
+
+        .BpTagChip--static { cursor: default; }
+        .BpTagChip.is-dragging { opacity: .45; }
+        .BpTagChip--warn { border-color: color-mix(in srgb, var(--bp-danger) 45%, transparent); }
+        .BpTagChipBody { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .BpTagChipName { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpTagChipMeta { font-size: 11.5px; color: var(--bp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpTagChip--warn .BpTagChipMeta { color: var(--bp-danger); }
+
+        .BpTagChipRemove {
+            flex: none;
+            padding: 2px 6px;
+            font-size: 15px;
+            line-height: 1;
+            color: var(--bp-muted);
+            background: transparent;
+            border: 0;
+            border-radius: var(--bp-radius);
+            cursor: pointer;
+        }
+
+        .BpTagChipRemove:hover { color: var(--bp-danger); background: var(--bp-bg); }
+
+        /* -- 「+」点击添加（无拖拽环境下的等价操作） ------------------------ */
+        .BpTask { flex-wrap: wrap; }
+
+        .BpTaskAdd {
+            margin-left: 2px;
+            font-size: 14px;
+            line-height: 1;
+            padding: 4px 8px;
+        }
+
+        .BpTaskAdd:hover { color: var(--bp-primary); border-color: var(--bp-primary); background: var(--bp-bg); }
+
+        .BpPicker {
+            flex-basis: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--bp-border);
+        }
+
+        .BpPickerTitle { font-size: 12px; color: var(--bp-muted); }
+        .BpPickerEmpty { font-size: 12px; color: var(--bp-muted); }
+
+        .BpPickerItem {
+            border: 1px solid var(--bp-border);
+            background: var(--bp-bg);
+            color: inherit;
+            font: inherit;
+            font-size: 12px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .BpPickerItem:hover:not([disabled]) { border-color: var(--bp-primary); color: var(--bp-primary); }
+        .BpPickerItem[disabled] { opacity: .5; cursor: not-allowed; }
+
+        /* -- 机器人卡片内的已启用任务（列表行，而非嵌套卡片） ---------------- */
+        .BpTask--assigned {
+            align-items: flex-start;
+            padding: 11px 12px;
+            background: transparent;
+            border: 0;
+            border-left: 3px solid var(--bp-ok);
+            border-radius: 0;
+            box-shadow: none;
+            cursor: grab;
+            transition: background .12s;
+        }
+
+        .BpTask--assigned:hover { background: color-mix(in srgb, var(--bp-text) 4%, transparent); box-shadow: none; }
+        .BpTask--assigned.BpTask--missing { border-left-color: var(--bp-danger); }
+
+        .BpTaskNameRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .BpTaskNameRow .BpTaskName { flex: 0 1 auto; min-width: 0; }
+
+        .BpTaskConfigState {
+            flex: none;
+            padding: 0 6px;
+            line-height: 18px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--bp-muted);
+            background: var(--bp-panel);
+            border: 1px solid var(--bp-border);
+            white-space: nowrap;
+        }
+
+        .BpTaskConfigState--set {
+            color: var(--bp-primary);
+            border-color: color-mix(in srgb, var(--bp-primary) 35%, transparent);
+            background: color-mix(in srgb, var(--bp-primary) 9%, transparent);
+        }
+
+        .BpOrder {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            margin-top: 1px;
+            border-radius: 50%;
+            background: var(--bp-panel);
+            border: 1px solid var(--bp-border);
+            color: var(--bp-muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* -- 机器人面板 ---------------------------------------------------- */
+        .BpAddRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .BpAddRow input {
+            width: 120px;
+            padding: 7px 10px;
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            background: var(--bp-bg);
+            color: inherit;
+            font: inherit;
+            font-size: 13px;
+            transition: border-color .12s, box-shadow .12s;
+        }
+
+        .BpAddRow input:focus {
+            outline: none;
+            border-color: var(--bp-primary);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--bp-primary) 16%, transparent);
+        }
+
+        .BpBotList { display: flex; flex-direction: column; gap: 14px; }
+
+        .BpBot {
+            background: var(--bp-bg);
+            border: 1px solid var(--bp-border);
+            border-radius: 8px;
+            box-shadow: var(--bp-shadow);
+            overflow: hidden;
+        }
+
+        .BpBotHead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 16px;
+            flex-wrap: wrap;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--bp-border);
+        }
+
+        .BpBotId { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .BpBot--off .BpBotAvatar { opacity: .55; }
+
+        .BpBotAvatar {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: color-mix(in srgb, var(--bp-primary) 14%, transparent);
+            color: var(--bp-primary);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .BpBotIdText { min-width: 0; }
+        .BpBotName { font-weight: 700; font-size: 15px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .BpBotName small { font-weight: 400; color: var(--bp-muted); margin-left: 4px; }
+        .BpBotSub { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; color: var(--bp-muted); }
+
+        .BpTag {
+            display: inline-block;
+            padding: 0 6px;
+            line-height: 18px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .BpTag--on { color: var(--bp-ok); background: color-mix(in srgb, var(--bp-ok) 14%, transparent); }
+        .BpTag--off { color: var(--bp-danger); background: color-mix(in srgb, var(--bp-danger) 12%, transparent); }
+
+        .BpBotControls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-left: auto; }
+        .BpWeightField { display: inline-flex; align-items: center; gap: 6px; }
+        .BpControlLabel { font-size: 12px; color: var(--bp-muted); white-space: nowrap; }
+
+        .BpSwitch { display: inline-flex; align-items: center; gap: 6px; color: var(--bp-muted); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+        .BpSwitch input { accent-color: var(--bp-primary); margin: 0; }
+
+        .BpPriority {
+            width: 64px;
+            padding: 4px 6px;
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            background: var(--bp-bg);
+            color: inherit;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .BpPriority:focus {
+            outline: none;
+            border-color: var(--bp-primary);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--bp-primary) 16%, transparent);
+        }
+
+        .BpBotBody { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+        .BpPersonaInput { margin: 0; }
+
+        .BpTaskListHead { display: flex; align-items: center; gap: 6px; }
+        .BpListTitle { font-size: 12.5px; font-weight: 600; }
+        .BpListHint { margin-left: auto; font-size: 11.5px; color: var(--bp-muted); }
+
+        .BpDrop {
+            min-height: 64px;
+            padding: 0;
+            border: 1px dashed var(--bp-border-strong);
+            border-radius: 6px;
+            background: var(--bp-panel);
+            overflow: hidden;
+            transition: border-color .12s, background .12s;
+        }
+
+        .BpDrop.BpDropActive { border-color: var(--bp-primary); background: color-mix(in srgb, var(--bp-primary) 6%, var(--bp-panel)); }
+        .BpDropTasks { display: flex; flex-direction: column; }
+        .BpDropTasks > .BpTaskWrap + .BpTaskWrap { border-top: 1px solid var(--bp-border); }
+
+        .BpDropEmpty { padding: 18px 14px; text-align: center; color: var(--bp-muted); font-size: 12.5px; line-height: 1.6; }
+        .BpInsert {
+            flex: none;
+            height: 3px;
+            border-radius: 3px;
+            background: var(--bp-primary);
+            margin: 0 10px;
+        }
+
+        .BpTaskRemove {
+            flex: none;
+            border: 0;
+            background: transparent;
+            color: var(--bp-muted);
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: var(--bp-radius);
+        }
+
+        .BpTaskRemove:hover { color: var(--bp-danger); background: var(--bp-bg); }
+
+        .BpEmptyBox { padding: 22px 14px; text-align: center; border: 1px dashed var(--bp-border-strong); border-radius: 6px; background: var(--bp-bg); font-size: 12.5px; }
+
+        /* -- 运行记录 ------------------------------------------------------ */
+        .BpRuns { margin-top: 20px; }
+
+        .BpRunsBar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .BpRunsFilters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .BpRunsFilters .BpFieldInput { width: auto; min-width: 140px; padding: 6px 9px; background: var(--bp-bg); }
+        .BpRunsTools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+        .BpTableWrap {
+            border: 1px solid var(--bp-border);
+            border-radius: 6px;
+            background: var(--bp-bg);
+            overflow-x: auto;
+        }
+
+        .BpTableWrap .BpEmpty { padding: 24px 14px; text-align: center; }
+
+        .BpTable { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 13px; }
+        .BpTable th, .BpTable td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--bp-border); vertical-align: top; }
+        .BpTable tr:last-child td { border-bottom: 0; }
+        .BpTable th { color: var(--bp-muted); font-weight: 600; font-size: 12px; white-space: nowrap; background: var(--bp-panel); }
+        .BpTable tbody tr:hover { background: color-mix(in srgb, var(--bp-text) 3%, transparent); }
+        .BpTable td.BpErr { color: var(--bp-danger); word-break: break-word; max-width: 360px; }
+        .BpNowrap { white-space: nowrap; }
+
+        .BpRunsPager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+        .BpPagerButtons { display: flex; gap: 6px; }
+
+        .BpBadge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+        .BpBadge--success { color: var(--bp-ok); background: color-mix(in srgb, var(--bp-ok) 14%, transparent); }
+        .BpBadge--failed { color: var(--bp-danger); background: color-mix(in srgb, var(--bp-danger) 14%, transparent); }
+        .BpBadge--pending, .BpBadge--running { color: #c08b1e; background: rgba(192, 139, 30, .14); }
+        .BpBadge--skipped { color: var(--bp-muted); background: var(--bp-panel); }
+
+        .BpEmpty { color: var(--bp-muted); font-size: 13px; padding: 8px 2px; }
+
+        /* -- 按钮与提示 ---------------------------------------------------- */
+        /* 不使用 Flarum 的 .Button 类名，避免内嵌后与后台自身按钮样式互相覆盖。 */
+        .BpButton {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid var(--bp-border);
+            border-radius: var(--bp-radius);
+            background: var(--bp-bg);
+            color: inherit;
+            font: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .BpButton:hover:not([disabled]) { border-color: var(--bp-primary); }
+        .BpButton--primary { background: var(--bp-primary); border-color: var(--bp-primary); color: #fff; }
+        .BpButton--primary:hover:not([disabled]) { filter: brightness(1.06); }
+        .BpButton--danger { color: var(--bp-danger); border-color: color-mix(in srgb, var(--bp-danger) 45%, transparent); }
+        .BpButton--danger:hover { background: color-mix(in srgb, var(--bp-danger) 10%, transparent); }
+        .BpButton--sm { padding: 4px 10px; font-size: 12.5px; }
+        .BpButton[disabled] { opacity: .55; cursor: not-allowed; }
+
+        .BpToast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            max-width: 380px;
+            padding: 10px 14px;
+            border-radius: var(--bp-radius);
+            background: #2f3540;
+            color: #fff;
+            font-size: 13px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity .18s, transform .18s;
+            pointer-events: none;
+            z-index: 1200;
+        }
+
+        .BpToast.BpToast--show { opacity: 1; transform: translateY(0); }
+        .BpToast.BpToast--error { background: var(--bp-danger); }
+        .BpToast.BpToast--ok { background: var(--bp-ok); }
+
+        .BpSaving { color: var(--bp-muted); font-size: 12px; }
+
+        /* -- 任务配置抽屉：承载任意复杂度的 schema -------------------------- */
+        .BpDrawerBackdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 20, 28, .34);
+            z-index: 1100;
+        }
+
+        .BpDrawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            width: min(560px, 100vw);
+            background: var(--bp-bg);
+            color: var(--bp-text);
+            border-left: 1px solid var(--bp-border);
+            box-shadow: -12px 0 32px rgba(0, 0, 0, .14);
+            z-index: 1101;
+        }
+
+        .BpDrawer[hidden], .BpDrawerBackdrop[hidden] { display: none; }
+
+        .BpDrawerHead {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px 14px;
+            background: var(--bp-panel);
+            border-bottom: 1px solid var(--bp-border);
+        }
+
+        .BpDrawerTitleWrap { min-width: 0; }
+        .BpDrawerEyebrow { display: block; font-size: 11.5px; font-weight: 600; color: var(--bp-muted); }
+        .BpDrawerTitle { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+        .BpDrawerSub { margin: 3px 0 0; font-size: 12.5px; color: var(--bp-muted); overflow-wrap: anywhere; }
+        .BpDrawerBody { flex: 1; overflow-y: auto; padding: 18px 20px 24px; }
+        .BpDrawerBody .BpConfig { margin: 0; border: 0; background: transparent; }
+        .BpDrawerBody .BpConfigHead { display: none; }
+        .BpDrawerBody .BpConfigBody { padding: 0; }
+
+        @media (max-width: 560px) {
+            .BpDrawerHead { padding: 14px 16px 12px; }
+            .BpDrawerBody { padding: 14px 16px 20px; }
+        }

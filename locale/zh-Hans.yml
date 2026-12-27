@@ -1,0 +1,42 @@
+core:
+  admin:
+    nav:
+      categories:
+        bot: 机器人
+
+lcoy-bot-platform:
+  admin:
+    settings:
+      section_panel_entry: 编排面板
+      section_panel_entry_help: 面向管理员的拖拽式任务编排，内嵌在本页标签中，不单开页面。
+      section_schedule: 调度心跳
+      section_schedule_help: 心跳由系统 cron 驱动 `php flarum schedule:run`，只判断到期并入队，任务执行在队列 worker 中完成。
+      section_throughput: 并发与吞吐
+      section_throughput_help: 机器人任务由服务器上的队列进程（`queue:work`）在后台执行。定时、事件、手动触发都会进入同一个队列；队列进程取出待执行任务后，会同时启动多个 PHP 子进程并行处理。通常只需运行 1 个队列进程，就能用满这里设置的并发数。
+      concurrency_label: 同时执行的任务数
+      concurrency_help: 最多允许多少个机器人任务同时执行（1..16，默认 4）。调大可以提升吞吐，但会占用更多 CPU 和内存，建议不超过服务器 CPU 核数。单个任务最长执行 300 秒，超时会被中止并按失败处理。
+      section_reliability: 运行记录与自愈
+      section_reliability_help: 运行记录的保留策略，以及 worker 崩溃后卡死记录的清扫阈值。
+      section_events: 事件触发
+      section_events_help: 论坛事件（发帖、开贴等）如何唤醒机器人任务。
+      tick_enabled_label: 启用调度心跳（tick）
+      tick_enabled_help: 心跳是机器人定时任务的时间驱动源。关闭后不再规划或入队任何定时任务，事件触发不受影响。
+      tick_frequency_label: 心跳频率
+      tick_frequency_help: '`php flarum schedule:run` 每分钟都会被系统 cron 触发，本设置决定其中多少次真正执行心跳。任务 cron 的粒度不得粗于该值（详见文档）。'
+      frequency_minute: 每分钟
+      frequency_5min: 每 5 分钟
+      frequency_10min: 每 10 分钟
+      frequency_15min: 每 15 分钟
+      frequency_30min: 每 30 分钟
+      frequency_hour: 每小时
+      retention_days_label: 运行记录保留天数
+      retention_days_help: 已结束（成功/失败/跳过）的运行记录超过该天数后，由每日 03:30 的修剪命令删除。
+      stale_minutes_label: 卡死清扫阈值（分钟）
+      stale_minutes_help: 停留在待执行/执行中超过该时长的运行，会被下一次心跳标记为失败。这是 worker 进程崩溃后的自愈机制：队列侧的重试只覆盖「进程还活着」的失败。
+      ignore_bot_actors_label: 忽略机器人自己触发的事件
+      ignore_bot_actors_help: 防止机器人任务互相触发形成级联风暴（A 的回复触发 B，B 又触发 A）。仅在明确需要机器人响应其他机器人动作时关闭。
+      panel_open_button: 打开机器人编排面板
+      panel_tab_label: 机器人编排
+      panel_open_help: 拖拽分配任务、调权重、立即运行验证；也可直接访问本页的「机器人编排」标签页。
+  console:
+    description: Bot Platform — 通用机器人任务框架
